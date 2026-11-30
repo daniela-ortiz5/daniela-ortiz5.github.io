@@ -27,6 +27,13 @@
   --pink-soft:#f6d6e3;
   --blue:#2a4397;      /* deep cobalt */
   --line:#ddd3d2;
+  /* shared graph-paper pattern: major lines every 50px, minor every 10px */
+  --graph:
+    linear-gradient(rgba(42,67,151,.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(42,67,151,.28) 1px, transparent 1px),
+    linear-gradient(rgba(42,67,151,.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(42,67,151,.12) 1px, transparent 1px);
+  --graph-size:50px 50px, 50px 50px, 10px 10px, 10px 10px;
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --max:1120px;
   --display:'Apfel Grotezk', 'Familjen Grotesk', sans-serif;
@@ -91,12 +98,9 @@ a:focus-visible, button:focus-visible{
   font-size:1.35rem;
   text-transform:lowercase;
   letter-spacing:-.02em;
-  transition:color .15s, text-shadow .15s;
+  transition:color .15s;
 }
-.nav-name:hover{
-  color:var(--blue);
-  text-shadow:.06em .045em 0 var(--pink);
-}
+.nav-name:hover{color:var(--blue);}
 .nav-links{
   display:flex;
   gap:1.75rem;
@@ -161,12 +165,8 @@ a:focus-visible, button:focus-visible{
   position: absolute;
   inset: 18px -22px -22px 18px;
   background-color: var(--card);
-  background-image:
-    linear-gradient(rgba(42,67,151,.28) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(42,67,151,.28) 1px, transparent 1px),
-    linear-gradient(rgba(42,67,151,.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(42,67,151,.12) 1px, transparent 1px);
-  background-size: 50px 50px, 50px 50px, 10px 10px, 10px 10px;
+  background-image: var(--graph);
+  background-size: var(--graph-size);
   clip-path: polygon(
     0% 1.2%, 18% 0%, 41% .9%, 63% .2%, 84% 1.1%, 100% 0%,
     99.2% 22%, 100% 47%, 98.9% 71%, 100% 100%,
@@ -224,7 +224,7 @@ a:focus-visible, button:focus-visible{
   --star:url("assets/star-2.png");
   --r:-8deg;
   bottom:-30px;
-  left:-34px;
+  left:-46px;
   transform:rotate(var(--r));
 }
 
@@ -281,10 +281,15 @@ a:focus-visible, button:focus-visible{
 
 /* ---------- CLIPPINGS ---------- */
 .clippings{display:grid; grid-template-columns:1fr; gap:1.6rem;}
-.clip-card{
-  background:var(--paper-2);
-  padding:1.5rem 1.6rem;
+/* one card style for clips and design work: card stock, thin pink outline.
+   hover: headline turns blue; clips' graph paper wiggles, design thumbs zoom */
+.clip-card, .design-card{
+  background:var(--card);
+  border:1px solid var(--pink);
 }
+.clip-card{padding:1.5rem 1.6rem;}
+.clip-card h3, .design-card h3{transition:color .15s;}
+.clip-card:hover h3, .design-card:hover h3{color:var(--blue);}
 .clip-head{
   display:flex; justify-content:space-between; align-items:baseline;
   flex-wrap:wrap; gap:.4rem; margin-bottom:.8rem;
@@ -300,13 +305,9 @@ a:focus-visible, button:focus-visible{
 .clip-card .clip-head::before{
   content:"";
   position:absolute; inset:-7px -12px 0 -9px;
-  background-color:#fffdfb;
-  background-image:
-    linear-gradient(rgba(42,67,151,.3) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(42,67,151,.3) 1px, transparent 1px),
-    linear-gradient(rgba(42,67,151,.13) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(42,67,151,.13) 1px, transparent 1px);
-  background-size:50px 50px, 50px 50px, 10px 10px, 10px 10px;
+  background-color:var(--card);
+  background-image:var(--graph);
+  background-size:var(--graph-size);
   clip-path:polygon(
     1% 4%, 22% 0%, 47% 6%, 71% 1%, 97% 5%,
     99% 22%, 97.5% 41%, 100% 58%, 98% 79%,
@@ -314,13 +315,21 @@ a:focus-visible, button:focus-visible{
     57% 81%, 51% 99%, 45% 87%, 39% 95%, 33% 80%, 27% 93%, 21% 84%,
     15% 98%, 10% 86%, 5% 95%, 0% 84%, 1.5% 50%
   );
-  transform:rotate(-.45deg);
+  --r:-.45deg;
+  transform:rotate(var(--r));
   z-index:-1;
   pointer-events:none;
 }
+/* hand-drawn wiggle on hover, same boiling-line jumps as the stars */
+@keyframes scrap-wiggle{
+  0%  {transform:rotate(var(--r));}
+  33% {transform:rotate(calc(var(--r) - .5deg)) translateY(-1px);}
+  66% {transform:rotate(calc(var(--r) + .4deg)) translateX(1px);}
+}
+.clip-card:hover .clip-head::before{animation:scrap-wiggle .9s step-end infinite;}
 /* no two scraps land the same way */
 .clip-card:nth-child(2n) .clip-head::before{
-  transform:rotate(.35deg); inset:-4px -7px 0 -14px;
+  --r:.35deg; inset:-4px -7px 0 -14px;
   clip-path:polygon(
     2% 0, 30% 5%, 58% 1%, 83% 6%, 100% 2%, 98.5% 45%, 100% 90%,
     94% 82%, 88% 96%, 81% 85%, 76% 93%, 70% 78%, 62% 92%, 55% 84%,
@@ -328,7 +337,7 @@ a:focus-visible, button:focus-visible{
   );
 }
 .clip-card:nth-child(3n) .clip-head::before{
-  transform:rotate(-.25deg); inset:-9px -15px -2px -6px;
+  --r:-.25deg; inset:-9px -15px -2px -6px;
   clip-path:polygon(
     0 3%, 25% 0, 52% 4%, 77% 0, 99% 3%, 100% 50%, 100% 85%,
     93% 97%, 87% 84%, 82% 90%, 77% 79%, 71% 95%, 64% 86%, 58% 98%,
@@ -345,29 +354,13 @@ a:focus-visible, button:focus-visible{
   font-family:var(--mono); font-size:.82rem; letter-spacing:.01em;
   color:var(--ink-soft);
 }
-.clip-card h3{
-  font-family:var(--display); font-weight:500; font-size:1.32rem;
+.clip-card h3, .design-card h3{
+  font-family:var(--display); font-weight:500;
   text-transform:lowercase; letter-spacing:-.02em;
-  line-height:1.22; margin:0 0 .7rem;
+  line-height:1.25; margin:0 0 .6rem;
 }
-.design-card h3{
-  font-family:var(--display); font-weight:500; font-size:1.5rem;
-  text-transform:lowercase; letter-spacing:-.02em;
-  margin:0 0 .8rem; line-height:1.2;
-}
-.clip-card{
-  background:var(--card);
-  border:1px solid var(--pink);
-  padding:1.5rem 1.6rem;
-  transition:border-color .15s, box-shadow .15s;
-}
-/* hover: pink riso block appears behind the card */
-.clip-card:hover{
-  border-color:var(--pink-ink);
-  box-shadow:6px 6px 0 var(--pink);
-}
-.clip-card:hover h3{color:var(--blue);}
-.clip-card h3 a:hover{color:var(--blue);}
+.clip-card h3{font-size:1.32rem;}
+.design-card h3{font-size:1.5rem;}
 .clip-card p{font-size:.96rem; color:var(--ink-soft); margin:0 0 1rem;}
 .clip-card p:last-child, .design-card p:last-child{margin-bottom:0;}
 
@@ -376,7 +369,7 @@ a:focus-visible, button:focus-visible{
   display:block;
   margin:-1.8rem -1.8rem 1.4rem;
   overflow:hidden;
-  border-bottom:1.5px dashed var(--pink-ink);
+  border-bottom:1px solid var(--pink);
 }
 .card-thumb img{
   width:100%;
@@ -384,32 +377,17 @@ a:focus-visible, button:focus-visible{
   object-fit:cover;
   transition:transform .3s;
 }
-.card-thumb:hover img{
+.design-card:hover .card-thumb img{
   transform:scale(1.03);
 }
 .design-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); gap:1.6rem;}
-.design-card{
-  border:1px solid var(--ink); padding:1.8rem;
-  background:var(--paper);
-}
+.design-card{padding:1.8rem;}
 .design-tag{
   font-family:var(--mono); font-size:.68rem; letter-spacing:.08em;
   text-transform:uppercase; color:var(--blue); font-weight:600;
   display:inline-block; margin-bottom:.9rem;
 }
-.design-card{
-  border:1.5px dashed var(--pink-ink);
-  padding:1.8rem;
-  background:var(--card);
-}
-.design-card h3 a:hover{color:var(--blue);}
 .design-card p{color:var(--ink-soft); margin:0 0 1.1rem;}
-
-.clip-card h3,
-.design-card h3{
-  margin:0 0 .6rem;
-  line-height:1.25;
-}
 
 /* ---------- CONTACT ---------- */
 .contact-section h2{
@@ -449,7 +427,7 @@ a:focus-visible, button:focus-visible{
 .project-hero h1{
   font-family:var(--display); font-weight:500;
   font-size:clamp(2.2rem, 5vw, 3.8rem);
-  line-height:1; margin:.35rem 0 1rem; letter-spacing:-.035em;
+  line-height:1; margin:.35rem 0 .5rem; letter-spacing:-.035em;
   text-transform:lowercase;
   color:var(--blue);
 }
@@ -462,10 +440,11 @@ a:focus-visible, button:focus-visible{
   border-bottom:1px solid var(--line);
 }
 .meta-row strong{color:var(--ink); font-weight:600;}
-.project-body{padding-top:2.2rem;}
+.project-body{padding-top:1rem;}
+.project-body .lead-graf{margin-top:0;}
 
 .tk-block{
-  border:1.5px dashed var(--blue); background:var(--paper-2);
+  border:1px solid var(--pink); background:var(--card);
   padding:1.4rem 1.6rem; margin:1.8rem 0 2.2rem; max-width:66ch;
 }
 .tk-label{
@@ -476,7 +455,7 @@ a:focus-visible, button:focus-visible{
 
 .tk-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:1.4rem; margin-top:.5rem;}
 .tk-card{
-  border:1.5px dashed var(--line); padding:1.5rem;
+  border:1px solid var(--pink); background:var(--card); padding:1.5rem;
   display:flex; flex-direction:column; gap:.5rem;
 }
 .tk-card .tk-label{margin-bottom:0; color:var(--ink-soft);}
@@ -501,9 +480,12 @@ a:focus-visible, button:focus-visible{
   object-fit:contain;
   display:block;
 }
-.gallery-figure{margin:0; border:1px solid var(--ink); background:var(--paper);}
+.gallery-figure{
+  margin:0; border:1px solid var(--pink); background:var(--card);
+  display:flex; flex-direction:column;
+}
 .gallery-link{
-  display:grid; place-items:center;
+  display:grid; place-items:center; flex:1;
   background:var(--paper-2); padding:1.25rem;
 }
 .gallery-figure figcaption{
@@ -512,13 +494,6 @@ a:focus-visible, button:focus-visible{
   line-height:1.55;
   color:var(--ink-soft);
   padding:.7rem .9rem;
-}
-.gallery-figure{
-  display:flex;
-  flex-direction:column;
-}
-.gallery-link{
-  flex:1;
 }
 .gallery-figure figcaption em{color:var(--ink); font-style:normal; font-weight:600;}
 
@@ -537,7 +512,7 @@ a:focus-visible, button:focus-visible{
 }
 
 .viz-list{display:grid; gap:1.8rem; max-width:800px; margin:1.6rem auto 0;}
-.viz-card{background:var(--paper-2); padding:1.6rem 1.7rem;}
+.viz-card{background:var(--card); border:1px solid var(--pink); padding:1.6rem 1.7rem;}
 .viz-tag{
   font-family:var(--display); font-size:.95rem; letter-spacing:-.01em;
   text-transform:lowercase; font-weight:500; color:var(--blue);
@@ -545,16 +520,6 @@ a:focus-visible, button:focus-visible{
 }
 .viz-card p{font-size:.98rem; color:var(--ink-soft); margin:0 0 1.2rem; max-width:65ch;}
 .viz-embed{border:1px solid var(--line); background:var(--paper); overflow:hidden;}
-
-.project-hero h1{
-  margin:.35rem 0 .5rem;
-}
-.project-body{
-  padding-top:1rem;
-}
-.project-body .lead-graf{
-  margin-top:0;
-}
 
 /* ---------- FOOTER ---------- */
 .site-footer{
